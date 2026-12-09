@@ -75,6 +75,7 @@ def validate_dataset(df: pd.DataFrame):
         "signal_type",
         "workflow_tier",
         "escalation_state",
+        "sla_target_min",
         "sla_breached",
         "routing_attempts",
         "data_quality_issue",
@@ -119,6 +120,54 @@ def percentage(
 # ==========================================================
 # Metric Calculations
 # ==========================================================
+
+def calculate_sla(df: pd.DataFrame) -> dict:
+    """
+    SLA compliance among events that have a response target.
+
+    Monitor events have no target (sla_target_min is empty), so they
+    cannot breach. Counting them as compliant inflates the figure, so the
+    main compliance_percent uses only events with a target. The
+    all-events figure is kept under its own key, with its denominator.
+    """
+
+    workflow_events = len(df)
+
+    breached = df["sla_breached"].astype(str).str.lower() == "true"
+
+    has_target = df["sla_target_min"].notna()
+
+    events_with_target = int(has_target.sum())
+
+    breaches = int((breached & has_target).sum())
+
+    met = events_with_target - breaches
+
+    all_events_compliant = workflow_events - int(breached.sum())
+
+    return {
+        "events_with_target": events_with_target,
+        "events_without_target": workflow_events - events_with_target,
+        "met": met,
+        "breaches": breaches,
+        "compliance_percent": percentage(
+            met,
+            events_with_target,
+        ),
+        "sla_compliance_all_events": {
+            "events": workflow_events,
+            "compliant": all_events_compliant,
+            "compliance_percent": percentage(
+                all_events_compliant,
+                workflow_events,
+            ),
+            "note": (
+                "Divides by all events, including events with no "
+                "response target (Monitor), which cannot breach."
+            ),
+        },
+    }
+
 
 def calculate_metrics(df: pd.DataFrame) -> dict:
     """
@@ -170,15 +219,7 @@ def calculate_metrics(df: pd.DataFrame) -> dict:
         "std_dev": round(df["total_latency_min"].std(), 2),
     }
 
-    sla_breaches = int(df["sla_breached"].sum())
-
-    sla = {
-        "breaches": sla_breaches,
-        "compliance_percent": percentage(
-            workflow_events - sla_breaches,
-            workflow_events,
-        ),
-    }
+    sla = calculate_sla(df)
 
     data_quality_breakdown: dict[Hashable, int] = (
         df["data_quality_issue"]
@@ -312,8 +353,22 @@ def export_markdown(metrics: dict) -> None:
         f"- Unique patients: {metrics['workflow_volume']['unique_patients']}",
         "",
         "## SLA Performance",
-        f"- Compliance: {metrics['sla']['compliance_percent']}%",
+        (
+            f"- Compliance: {metrics['sla']['compliance_percent']}% "
+            f"({metrics['sla']['met']} of {metrics['sla']['events_with_target']} "
+            "events with a response target met it)"
+        ),
         f"- Breaches: {metrics['sla']['breaches']}",
+        (
+            f"- Events with no response target (Monitor): "
+            f"{metrics['sla']['events_without_target']}"
+        ),
+        (
+            "- Compliance across all events, counting events with no target "
+            f"as compliant: {metrics['sla']['sla_compliance_all_events']['compliance_percent']}% "
+            f"({metrics['sla']['sla_compliance_all_events']['compliant']} of "
+            f"{metrics['sla']['sla_compliance_all_events']['events']})"
+        ),
         "",
         "## Latency",
         f"- Mean: {metrics['latency']['mean']} min",
@@ -380,7 +435,9 @@ def print_summary(metrics: dict) -> None:
     )
 
     print(
-        f"SLA Compliance       : {metrics['sla']['compliance_percent']}%"
+        f"SLA Compliance       : {metrics['sla']['compliance_percent']}% "
+        f"({metrics['sla']['met']}/{metrics['sla']['events_with_target']} "
+        "events with a target)"
     )
 
     print(
