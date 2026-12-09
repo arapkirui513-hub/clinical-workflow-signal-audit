@@ -16,7 +16,7 @@ https://kevin-kirui.vercel.app/work/clinical-workflow-signal-audit
 
 An earlier dashboard prototype, with illustrative values, is on Lovable:
 
-https://workflow-signal-audit.lovable.app
+https://icu-signal-to-action.lovable.app
 
 ---
 
@@ -903,7 +903,7 @@ Live case study:
 
 Earlier dashboard prototype (Lovable):
 
-[https://workflow-signal-audit.lovable.app](https://workflow-signal-audit.lovable.app)
+[https://icu-signal-to-action.lovable.app](https://icu-signal-to-action.lovable.app)
 
 ---
 
