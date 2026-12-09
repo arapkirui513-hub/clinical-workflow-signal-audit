@@ -71,8 +71,17 @@
         }
     },
     "sla": {
+        "events_with_target": 282,
+        "events_without_target": 218,
+        "met": 101,
         "breaches": 181,
-        "compliance_percent": 63.8
+        "compliance_percent": 35.8,
+        "sla_compliance_all_events": {
+            "events": 500,
+            "compliant": 319,
+            "compliance_percent": 63.8,
+            "note": "Divides by all events, including events with no response target (Monitor), which cannot breach."
+        }
     },
     "sla_by_workflow_tier": {
         "Activate": {

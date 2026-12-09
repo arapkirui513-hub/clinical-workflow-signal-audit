@@ -9,8 +9,10 @@ Generated from `data\generated\synthetic_icu_workflow.csv`
 - Unique patients: 497
 
 ## SLA Performance
-- Compliance: 63.8%
+- Compliance: 35.8% (101 of 282 events with a response target met it)
 - Breaches: 181
+- Events with no response target (Monitor): 218
+- Compliance across all events, counting events with no target as compliant: 63.8% (319 of 500)
 
 ## Latency
 - Mean: 34.4 min
