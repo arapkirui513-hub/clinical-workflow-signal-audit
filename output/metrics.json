@@ -86,21 +86,29 @@
     "sla_by_workflow_tier": {
         "Activate": {
             "events": 36,
+            "has_target": true,
+            "events_with_target": 36,
             "breaches": 33,
             "compliance_percent": 8.3
         },
         "Escalate": {
             "events": 89,
+            "has_target": true,
+            "events_with_target": 89,
             "breaches": 54,
             "compliance_percent": 39.3
         },
         "Monitor": {
             "events": 218,
+            "has_target": false,
+            "events_with_target": 0,
             "breaches": 0,
-            "compliance_percent": 100.0
+            "compliance_percent": null
         },
         "Review": {
             "events": 157,
+            "has_target": true,
+            "events_with_target": 157,
             "breaches": 94,
             "compliance_percent": 40.1
         }
