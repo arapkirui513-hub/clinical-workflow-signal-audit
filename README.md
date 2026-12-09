@@ -12,6 +12,10 @@ The project uses deterministic workflow logic and a FHIR R4 interoperability lay
 
 View the published case study:
 
+https://kevin-kirui.vercel.app/work/clinical-workflow-signal-audit
+
+An earlier dashboard prototype, with illustrative values, is on Lovable:
+
 https://workflow-signal-audit.lovable.app
 
 ---
@@ -894,6 +898,10 @@ GitHub:
 [https://github.com/arapkirui513-hub/clinical-workflow-signal-audit](https://github.com/arapkirui513-hub/clinical-workflow-signal-audit)
 
 Live case study:
+
+[https://kevin-kirui.vercel.app/work/clinical-workflow-signal-audit](https://kevin-kirui.vercel.app/work/clinical-workflow-signal-audit)
+
+Earlier dashboard prototype (Lovable):
 
 [https://workflow-signal-audit.lovable.app](https://workflow-signal-audit.lovable.app)
 
