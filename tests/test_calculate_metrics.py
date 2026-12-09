@@ -3,6 +3,7 @@ import pandas as pd
 from scripts.calculate_metrics import (
     calculate_metrics,
     calculate_sla,
+    calculate_tier_sla,
     load_dataset,
 )
 
@@ -53,3 +54,22 @@ def test_generated_dataset_sla_figures() -> None:
     assert sla["compliance_percent"] == 35.8
     assert sla["sla_compliance_all_events"]["events"] == 500
     assert sla["sla_compliance_all_events"]["compliance_percent"] == 63.8
+
+
+def test_tier_without_target_has_no_compliance_figure() -> None:
+    tier = calculate_tier_sla(_events([("Monitor", None, False)] * 5))
+
+    assert tier["has_target"] is False
+    assert tier["events_with_target"] == 0
+    assert tier["breaches"] == 0
+    assert tier["compliance_percent"] is None
+
+
+def test_generated_dataset_tier_sla_figures() -> None:
+    tiers = calculate_metrics(load_dataset())["sla_by_workflow_tier"]
+
+    assert tiers["Monitor"]["compliance_percent"] is None
+    assert tiers["Monitor"]["has_target"] is False
+    assert tiers["Activate"]["compliance_percent"] == 8.3
+    assert tiers["Escalate"]["compliance_percent"] == 39.3
+    assert tiers["Review"]["compliance_percent"] == 40.1

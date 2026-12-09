@@ -169,6 +169,36 @@ def calculate_sla(df: pd.DataFrame) -> dict:
     }
 
 
+def calculate_tier_sla(tier_df: pd.DataFrame) -> dict:
+    """
+    SLA figures for one workflow tier.
+
+    A tier with no response target (Monitor) cannot breach, so it has no
+    compliance figure: compliance_percent is None (null in JSON) and
+    has_target is False, instead of a misleading 100%.
+    """
+
+    events_with_target = int(tier_df["sla_target_min"].notna().sum())
+
+    breached = tier_df["sla_breached"].astype(str).str.lower() == "true"
+
+    breaches = int(
+        (breached & tier_df["sla_target_min"].notna()).sum()
+    )
+
+    return {
+        "events": len(tier_df),
+        "has_target": events_with_target > 0,
+        "events_with_target": events_with_target,
+        "breaches": breaches,
+        "compliance_percent": (
+            percentage(events_with_target - breaches, events_with_target)
+            if events_with_target > 0
+            else None
+        ),
+    }
+
+
 def calculate_metrics(df: pd.DataFrame) -> dict:
     """
     Calculate all reproducible workflow evidence metrics.
@@ -250,18 +280,7 @@ def calculate_metrics(df: pd.DataFrame) -> dict:
 
         tier_df = df[df["workflow_tier"] == tier]
 
-        breaches = int(
-            tier_df["sla_breached"].sum()
-        )
-
-        sla_by_workflow_tier[tier] = {
-            "events": len(tier_df),
-            "breaches": breaches,
-            "compliance_percent": percentage(
-                len(tier_df) - breaches,
-                len(tier_df),
-            ),
-        }
+        sla_by_workflow_tier[tier] = calculate_tier_sla(tier_df)
 
         latency_by_workflow_tier[tier] = {
             "events": len(tier_df),
