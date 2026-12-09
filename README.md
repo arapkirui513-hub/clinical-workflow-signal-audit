@@ -784,7 +784,7 @@ Expected results:
 
 ```text
 Tests:
-46 passed
+51 passed
 
 FHIR:
 Patient       PASS
