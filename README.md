@@ -535,8 +535,10 @@ The repository includes automated tests covering:
 
 ## Current Test Result
 
+Last run on 10 Dec 2026 with Python 3.12.10 and the pinned `requirements.txt`:
+
 ```text
-46 passed
+51 passed
 1 warning
 ```
 
@@ -782,7 +784,7 @@ Expected results:
 
 ```text
 Tests:
-46 passed
+51 passed
 
 FHIR:
 Patient       PASS
