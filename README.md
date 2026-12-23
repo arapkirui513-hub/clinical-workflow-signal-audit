@@ -177,6 +177,10 @@ The current implementation models:
 | `Task`        | Represents operational workflow work associated with the signal |
 | `Bundle`      | Packages the related Patient, Observation, and Task resources   |
 
+### Why `Device` Is Omitted
+
+`data/generated/synthetic_icu_workflow.csv` contains no device identifier or device-type column (its six `signal_type` values include `Lactate`, a laboratory signal, alongside vital signs). In keeping with this repository's non-invention boundary, `Device` resources are not fabricated.
+
 ### Validation Status
 
 The FHIR resources have been validated using the HAPI FHIR validator against FHIR version **4.0.1**.
@@ -290,6 +294,19 @@ Patient
 The Bundle uses canonical resource references so that relationships between resources remain explicit.
 
 The generated Bundle represents a single synthetic workflow event as a collection of related FHIR resources.
+
+### Strict Batch Bundle Export
+
+`app.fhir.synthetic_events.export_workflow_bundles_from_dataset()` maps the 500 synthetic workflow events in `data/generated/synthetic_icu_workflow.csv` using strict Task state/timestamp validation with zero silent coercion:
+
+| Category | Count | Detail |
+| --- | ---: | --- |
+| Exported Bundles (`Completed`) | 352 | Valid 3-resource `collection` Bundles (`Patient`, `Observation`, `Task`) |
+| Rejected (`Acknowledged`) | 109 | Flagged in audit summary: `action_completed_time` present on `Acknowledged` row |
+| Rejected (`Pending`) | 39 | Flagged in audit summary: action timestamps present on `Pending` row |
+| Total source events | 500 | `output/metrics.json` unchanged (`36.0`-min median latency; `101/282 = 35.8%` meeting target) |
+
+A browsable dataset-derived sample Bundle (`EVT-00001`) is saved at `examples/sample_fhir_bundle.json`.
 
 ---
 
@@ -532,13 +549,14 @@ The repository includes automated tests covering:
 * Cross-resource FHIR references
 * Invalid state/timestamp combinations
 * Synthetic event conversion
+* Strict 500-event batch Bundle export (`352` exported, `148` rejected without coercion), timestamp ordering, metrics parity, and `examples/sample_fhir_bundle.json` verification
 
 ## Current Test Result
 
-Last run on 10 Dec 2026 with Python 3.12.10 and the pinned `requirements.txt`:
+Last run on 23 Dec 2026 with Python 3.12 and the pinned `requirements.txt`:
 
 ```text
-51 passed
+57 passed
 1 warning
 ```
 
@@ -628,6 +646,9 @@ clinical-workflow-signal-audit/
     risk_tiering_logic.md
     responsible_ai.md
 
+ examples/
+    sample_fhir_bundle.json
+
  scripts/
     generate_fhir_validation_samples.py
     validate_fhir.ps1
@@ -636,6 +657,8 @@ clinical-workflow-signal-audit/
     postgres_schema.sql
 
  tests/
+    test_calculate_metrics.py
+    test_fhir_dataset_export.py
     test_observation.py
     test_patient.py
     test_synthetic_events.py
@@ -784,7 +807,7 @@ Expected results:
 
 ```text
 Tests:
-51 passed
+57 passed
 
 FHIR:
 Patient       PASS
